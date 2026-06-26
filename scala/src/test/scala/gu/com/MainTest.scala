@@ -63,4 +63,30 @@ class MainTest extends AnyFlatSpec with Matchers {
     assert(freePlays.equals(1))
     assert(machineFloat.equals(0))
   }
+
+  "the user's balance" should "be updated after playing" in {
+    val initialFloat = 100
+    val fruitMachine = FruitMachine(initialFloat)
+    val playCost = FruitMachine.PLAY_COST
+    val userMoney = 20
+    println("initial user money: "+userMoney)
+    fruitMachine.join("user")
+    var newUserBalance = userMoney - playCost + fruitMachine.play("user")
+    println("new user balance: "+newUserBalance)
+    newUserBalance should be >= (userMoney)
+  }
+
+  "the user" should "play until they have run out of money or free plays" in {
+    val initialFloat = 100
+    val fruitMachine = FruitMachine(initialFloat)
+    val playCost = FruitMachine.PLAY_COST
+    var userMoney = 20
+    println("initial user money: " + userMoney)
+    fruitMachine.join("user")
+    while (userMoney >= playCost) do {
+      userMoney = userMoney - playCost + fruitMachine.play("user")
+      println("new user balance: $" + userMoney)
+    }
+
+  }
 }
