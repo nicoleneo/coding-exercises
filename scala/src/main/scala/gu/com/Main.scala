@@ -34,46 +34,55 @@ class FruitMachine(var machineFloat: Int):
       throw Exception(user + " has not joined! call join() first")
     }
     if freePlays(user) > 0 then {
-      println("You have " + freePlays(user) + " free plays! Played for free")
+      println(user + " has " + freePlays(user) + " free plays! Played for free")
       freePlays(user) -= 1
     } else {
-      println("You played for $" + FruitMachine.PLAY_COST)
+      println(user + " played for $" + FruitMachine.PLAY_COST)
       this.machineFloat += FruitMachine.PLAY_COST
     }
 
     // spin
-    this.slots = spinFourSlots()
-    println(slotsStr())
-    // jackpot
-    if (allTheSameColour(this.slots)) {
-      println("All the same colour! ")
-      val prizeMoney = this.machineFloat
-      this.machineFloat -= prizeMoney
-      println("Jackpot! $" + prizeMoney)
-      prizeMoney
-    }
-    // unique
-    else if (allDistinct(this.slots)) {
-      val prizeMoney = this.machineFloat / 2
-      this.machineFloat -= prizeMoney
-      println("All distinct colours! Half jackpot $"+prizeMoney)
-      prizeMoney
-    }
-    else if (twoOrMoreSeq(this.slots)) {
-      val prizeMoney = FruitMachine.PLAY_COST * 5
-      println("Two or more adjacent! You win $"+prizeMoney)
-      var (newPrizeMoney, freePlaysOwed, newMachineFloat) = FruitMachine.prizeMoneyFreePlaysOwed(this.machineFloat, prizeMoney)
-      freePlays(user) = freePlays(user) + freePlaysOwed
-      machineFloat = newMachineFloat
-      if (freePlaysOwed > 0) {
-        println("Not enough prize money to pay out! You get $" + prizeMoney + " and " + freePlaysOwed + " free plays")
+    this.synchronized {
+      this.slots = spinFourSlots()
+      println(user+": "+slotsStr())
+      // jackpot
+      if (allTheSameColour(this.slots)) {
+        println(user + "All the same colour! ")
+        val prizeMoney = this.machineFloat
+        this.synchronized {
+          this.machineFloat -= prizeMoney
+        }
+        println(user + " Jackpot! $" + prizeMoney)
+        prizeMoney
       }
-      newPrizeMoney
+      // unique
+      else if (allDistinct(this.slots)) {
+        val prizeMoney = this.machineFloat / 2
+        this.synchronized {
+          this.machineFloat -= prizeMoney
+        }
+        println("All distinct colours! Half jackpot $" + prizeMoney)
+        prizeMoney
+      }
+      else if (twoOrMoreSeq(this.slots)) {
+        val prizeMoney = FruitMachine.PLAY_COST * 5
+        println("Two or more adjacent! "+user+" wins $" + prizeMoney)
+        var (newPrizeMoney, freePlaysOwed, newMachineFloat) = FruitMachine.prizeMoneyFreePlaysOwed(this.machineFloat, prizeMoney)
+        this.synchronized {
+          freePlays(user) = freePlays(user) + freePlaysOwed
+          machineFloat = newMachineFloat
+        }
+        if (freePlaysOwed > 0) {
+          println("Not enough prize money to pay out! "+user+" gets $" + prizeMoney + " and " + freePlaysOwed + " free plays")
+        }
+        newPrizeMoney
+      }
+      else { // no prize
+        println(user+" Nothing matched! ")
+        0
+      }
     }
-    else { // no prize
-      println("Nothing matched! ")
-      0
-    }
+
   }
 
 
@@ -115,7 +124,7 @@ object FruitMachine:
   }
 
   def prizeMoneyFreePlaysOwed(machineFloat: Int, prizeMoney: Int): (Int, Int, Int) = {
-    println("prize money is: " + prizeMoney+", machineFloat is: "+machineFloat)
+    println("prize money is: " + prizeMoney + ", machineFloat is: " + machineFloat)
     if prizeMoney > machineFloat then {
       // If the machine does not have enough money to pay a prize it should credit the player with a
       // number of free plays equal to the difference between the full prize and the amount of money available.

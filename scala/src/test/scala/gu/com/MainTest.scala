@@ -3,6 +3,11 @@ package gu.com
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
+import scala.collection.parallel.*
+import scala.collection.parallel.CollectionConverters.seqIsParallelizable
+import scala.collection.parallel.CollectionConverters.ArrayIsParallelizable
+
+
 class MainTest extends AnyFlatSpec with Matchers {
 
   "the user" should "not be able to play if they have not joined" in {
@@ -87,6 +92,23 @@ class MainTest extends AnyFlatSpec with Matchers {
       userMoney = userMoney - playCost + fruitMachine.play("user")
       println("new user balance: $" + userMoney)
     }
+
+  }
+
+  "two users" should "play until they have run out of money or free plays" in {
+    val initialFloat = 100
+    val fruitMachine = FruitMachine(initialFloat)
+    val playCost = FruitMachine.PLAY_COST
+    val users = Array("alice", "bob").par
+    users.foreach(user => {
+      var userMoney = 20
+      println("initial "+user+" money: " + userMoney)
+      fruitMachine.join(user)
+      while (userMoney >= playCost) do {
+        userMoney = userMoney - playCost + fruitMachine.play(user)
+        println("new "+user+" balance: $" + userMoney)
+      }
+    })
 
   }
 }
