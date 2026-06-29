@@ -3,8 +3,6 @@ package gu.com
 import org.scalatest.flatspec.AnyFlatSpec
 import org.scalatest.matchers.should.Matchers
 
-import scala.collection.parallel.*
-import scala.collection.parallel.CollectionConverters.seqIsParallelizable
 import scala.collection.parallel.CollectionConverters.ArrayIsParallelizable
 
 
@@ -22,8 +20,8 @@ class MainTest extends AnyFlatSpec with Matchers {
     val fruitMachine = FruitMachine(initialFloat)
     val playCost = FruitMachine.PLAY_COST
     fruitMachine.join("user")
-    fruitMachine.play("user")
-    fruitMachine.machineFloat.shouldEqual(initialFloat+playCost)
+    val prizeMoney = fruitMachine.play("user")
+    fruitMachine.machineFloat.shouldEqual(initialFloat - prizeMoney + playCost)
   }
 
   "allDistinct" should "be true if all the slots are unique" in {
@@ -74,10 +72,10 @@ class MainTest extends AnyFlatSpec with Matchers {
     val fruitMachine = FruitMachine(initialFloat)
     val playCost = FruitMachine.PLAY_COST
     val userMoney = 20
-    println("initial user money: "+userMoney)
+    println("initial user money: " + userMoney)
     fruitMachine.join("user")
     var newUserBalance = userMoney - playCost + fruitMachine.play("user")
-    println("new user balance: "+newUserBalance)
+    println("new user balance: " + newUserBalance)
     newUserBalance should be >= (userMoney)
   }
 
@@ -102,11 +100,11 @@ class MainTest extends AnyFlatSpec with Matchers {
     val users = Array("alice", "bob").par
     users.foreach(user => {
       var userMoney = 20
-      println("initial "+user+" money: " + userMoney)
+      println("initial " + user + " money: " + userMoney)
       fruitMachine.join(user)
       while (userMoney >= playCost) do {
         userMoney = userMoney - playCost + fruitMachine.play(user)
-        println("new "+user+" balance: $" + userMoney)
+        println("new " + user + " balance: $" + userMoney)
       }
     })
 

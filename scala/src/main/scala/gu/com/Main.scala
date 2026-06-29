@@ -2,9 +2,9 @@ package gu.com
 
 import gu.com.FruitMachine.{allDistinct, allTheSameColour, spinFourSlots, twoOrMoreSeq}
 
+import scala.collection.mutable
 import scala.language.postfixOps
 import scala.util.Random
-import scala.collection.mutable
 
 
 enum Colour:
@@ -44,7 +44,7 @@ class FruitMachine(var machineFloat: Int):
     // spin
     this.synchronized {
       this.slots = spinFourSlots()
-      println(user+": "+slotsStr())
+      println(user + ": " + slotsStr())
       // jackpot
       if (allTheSameColour(this.slots)) {
         println(user + "All the same colour! ")
@@ -66,19 +66,19 @@ class FruitMachine(var machineFloat: Int):
       }
       else if (twoOrMoreSeq(this.slots)) {
         val prizeMoney = FruitMachine.PLAY_COST * 5
-        println("Two or more adjacent! "+user+" wins $" + prizeMoney)
+        println("Two or more adjacent! " + user + " wins $" + prizeMoney)
         var (newPrizeMoney, freePlaysOwed, newMachineFloat) = FruitMachine.prizeMoneyFreePlaysOwed(this.machineFloat, prizeMoney)
         this.synchronized {
           freePlays(user) = freePlays(user) + freePlaysOwed
           machineFloat = newMachineFloat
         }
         if (freePlaysOwed > 0) {
-          println("Not enough prize money to pay out! "+user+" gets $" + prizeMoney + " and " + freePlaysOwed + " free plays")
+          println("Not enough prize money to pay out! " + user + " gets $" + prizeMoney + " and " + freePlaysOwed + " free plays")
         }
         newPrizeMoney
       }
       else { // no prize
-        println(user+" Nothing matched! ")
+        println(user + " Nothing matched! ")
         0
       }
     }
