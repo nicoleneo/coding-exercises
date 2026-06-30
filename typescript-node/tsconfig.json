@@ -1,0 +1,11 @@
+{
+  "extends": "@guardian/tsconfig",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false, // disabled to prevent errors in C-style loops: https://github.com/guardian/coding-exercise-project/pull/111#discussion_r1481440786
+    "outDir": "dist",
+    "sourceMap": true,
+    "types": ["node", "jest", "underscore"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
+}
